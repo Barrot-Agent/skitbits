@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkitBits</title>
+<style>
+  :root { --violet:#b466e0; --cyan:#4dd0d9; --bg:#17151d; --surface:#211f29; --border:#3a3846; --text:#f1eff5; --muted:#9b98a6; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; }
+  body { background:var(--bg); color:var(--text); min-height:100vh; }
+  .nav { display:flex; align-items:center; justify-content:space-between; padding:18px 40px; border-bottom:1px solid var(--border); position:sticky; top:0; background:rgba(23,21,29,0.92); backdrop-filter:blur(10px); z-index:10; }
+  .brand { display:flex; align-items:center; gap:12px; font-weight:700; font-size:22px; }
+  .brand svg circle:first-child { fill:var(--violet); }
+  .brand svg circle:last-child { fill:var(--cyan); }
+  .navtabs { display:flex; gap:4px; background:var(--surface); padding:4px; border-radius:100px; border:1px solid var(--border); }
+  .navtab { padding:9px 20px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; color:var(--muted); }
+  .navtab.active { background:var(--text); color:var(--bg); }
+  .avatar { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--violet),var(--cyan)); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; color:var(--bg); }
+  .screen { max-width:1100px; margin:0 auto; padding:56px 40px 100px; }
+  .pill { display:inline-block; padding:6px 16px; border-radius:100px; background:rgba(180,102,224,0.15); border:1px solid rgba(180,102,224,0.4); color:#d9b3ee; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:18px; }
+  h1 { font-size:40px; font-weight:700; letter-spacing:-0.02em; margin-bottom:10px; text-align:center; }
+  .sub { color:var(--muted); font-size:16px; max-width:560px; margin:0 auto; text-align:center; }
+  .timer { margin-top:18px; font-size:13px; color:var(--cyan); font-weight:600; text-align:center; }
+  .battlegrid { display:grid; grid-template-columns:1fr auto 1fr; gap:28px; align-items:stretch; margin-top:44px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:24px; display:flex; flex-direction:column; gap:18px; }
+  .card.voted { border-color:var(--violet); }
+  .contestant-head { display:flex; align-items:center; gap:12px; }
+  .contestant-avatar { width:44px; height:44px; border-radius:50%; flex-shrink:0; }
+  .contestant-name { font-weight:600; font-size:15px; }
+  .contestant-loc { font-size:13px; color:var(--muted); }
+  .thumb { aspect-ratio:16/10; border-radius:14px; background:repeating-linear-gradient(115deg,#2b2933,#2b2933 10px,#252330 10px,#252330 20px); display:flex; align-items:center; justify-content:center; position:relative; }
+  .playbtn { width:56px; height:56px; border-radius:50%; background:rgba(241,239,245,0.9); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .playbtn::after { content:''; width:0; height:0; border-top:9px solid transparent; border-bottom:9px solid transparent; border-left:15px solid var(--bg); margin-left:4px; }
+  .thumbtag { position:absolute; bottom:10px; left:12px; font-family:monospace; font-size:10px; letter-spacing:0.05em; color:var(--muted); }
+  .tracktitle { font-weight:600; font-size:16px; }
+  .votearea { cursor:pointer; margin-top:auto; }
+  .voterow { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .votebtn { display:flex; align-items:center; gap:8px; padding:10px 18px; border-radius:100px; font-weight:700; font-size:14px; border:1px solid var(--border); }
+  .votebtn.on.a { background:var(--violet); color:var(--bg); border-color:transparent; }
+  .votebtn.on.b { background:var(--cyan); color:var(--bg); border-color:transparent; }
+  .votepct { font-size:14px; font-weight:600; color:var(--muted); }
+  .bar { height:6px; border-radius:100px; background:#2b2933; overflow:hidden; }
+  .barfill { height:100%; transition:width 0.4s ease; }
+  .barfill.a { background:var(--violet); }
+  .barfill.b { background:var(--cyan); }
+  .votecount { font-size:12px; color:#7a7786; margin-top:6px; }
+  .vs { display:flex; align-items:center; justify-content:center; font-weight:700; font-size:22px; color:#55525f; width:48px; height:48px; border-radius:50%; border:1px solid var(--border); }
+  .narrow { max-width:720px; }
+  h2 { font-size:32px; font-weight:700; letter-spacing:-0.02em; margin-bottom:8px; }
+  .label { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:12px; }
+  .chiprow { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:32px; }
+  .chip { padding:10px 18px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; border:1px solid var(--border); color:#d9d7de; }
+  .chip.on { background:var(--violet); color:var(--bg); border-color:transparent; }
+  input[type=text], textarea { width:100%; padding:14px 16px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:15px; margin-bottom:28px; outline:none; font-family:inherit; }
+  .dropzone { border:2px dashed #4a4756; border-radius:16px; padding:48px 24px; text-align:center; margin-bottom:28px; background:#201e28; font-family:monospace; font-size:12px; color:#7a7786; letter-spacing:0.04em; }
+  .checkrow { display:flex; align-items:flex-start; gap:10px; margin-bottom:32px; font-size:13px; color:var(--muted); line-height:1.5; }
+  .checkbox { width:18px; height:18px; border-radius:5px; border:1px solid #5c5968; flex-shrink:0; margin-top:2px; }
+  .submitbtn { padding:15px 0; text-align:center; border-radius:100px; background:linear-gradient(135deg,var(--violet),var(--cyan)); color:var(--bg); font-weight:700; font-size:15px; cursor:pointer; }
+  .lbhead { display:flex; align-items:center; justify-content:space-between; margin-bottom:32px; flex-wrap:wrap; gap:20px; }
+  .lbrow { display:flex; align-items:center; gap:18px; padding:16px 20px; background:var(--surface); border:1px solid #423f4d; border-radius:16px; margin-bottom:12px; }
+  .rank { font-weight:700; font-size:20px; width:32px; text-align:center; flex-shrink:0; }
+  .lbthumb { width:56px; height:56px; border-radius:12px; background:repeating-linear-gradient(115deg,#423f4d,#423f4d 8px,#363341 8px,#363341 16px); flex-shrink:0; }
+  .lbcat { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--cyan); margin-bottom:3px; }
+  .lbtitle { font-weight:600; font-size:15px; margin-bottom:2px; }
+  .lbcreator { font-size:13px; color:var(--muted); }
+  .lbvotes { text-align:right; flex-shrink:0; }
+  .lbvotenum { font-weight:700; font-size:16px; }
+  .lbvotelabel { font-size:11px; color:#7a7786; }
+  .profilehero { height:140px; background:linear-gradient(120deg,rgba(180,102,224,0.35),rgba(77,208,217,0.25)); margin-bottom:-44px; }
+  .profilewrap { padding:0 40px; max-width:900px; margin:0 auto; }
+  .profilehead { display:flex; align-items:flex-end; gap:20px; margin-bottom:24px; }
+  .profileavatar { width:88px; height:88px; border-radius:50%; background:linear-gradient(135deg,var(--violet),var(--cyan)); border:4px solid var(--bg); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:28px; color:var(--bg); }
+  .profilename { font-size:26px; font-weight:700; }
+  .profilehandle { color:var(--muted); font-size:14px; }
+  .profilebio { color:#bfbcc7; font-size:15px; max-width:560px; margin-bottom:32px; line-height:1.5; }
+  .statrow { display:flex; gap:32px; padding:24px 0; border-top:1px solid #423f4d; border-bottom:1px solid #423f4d; margin-bottom:36px; }
+  .statval { font-size:24px; font-weight:700; }
+  .statlabel { font-size:13px; color:var(--muted); margin-top:2px; }
+  .entrygrid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .entrycard { background:var(--surface); border:1px solid #423f4d; border-radius:14px; overflow:hidden; }
+  .entrythumb { aspect-ratio:16/10; background:repeating-linear-gradient(115deg,#423f4d,#423f4d 8px,#363341 8px,#363341 16px); }
+  .entrybody { padding:14px; }
+  .entrycat { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--cyan); margin-bottom:4px; }
+  .entrytitle { font-size:14px; font-weight:600; margin-bottom:6px; }
+  .entryresult { font-size:12px; font-weight:600; }
+  @media (max-width:700px) { .nav{padding:14px 18px} .navtabs{display:none} .screen{padding:32px 18px 80px} .battlegrid{grid-template-columns:1fr} .vs{margin:0 auto} .entrygrid{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="brand"><svg width="34" height="26" viewBox="0 0 80 56"><circle cx="30" cy="28" r="14"></circle><circle cx="55" cy="28" r="14"></circle></svg>SkitBits</div>
+  <div class="navtabs" id="navtabs"></div>
+  <div class="avatar">JM</div>
+</div>
+<div id="app"></div>
+<script>
+const state = { screen:'battle', voted:null, votesA:1284, votesB:1092, selectedCategory:'Vocal Cover', lbTab:'week' };
+const categories = ['Vocal Cover','Dance Crew','Animation / CGI','Comedy Fight <2min','Near-Death Escape','Original Score'];
+const winnersData = [
+  {category:'Best Dance Crew',title:'Thriller, Synced',creator:'The Midnight Six',votes:4821},
+  {category:'Comedy Fight Scene',title:'Slap Fight in Slow-Mo',creator:'Diego & Marco',votes:3902},
+  {category:'Vocal Cover',title:'All I Want (Reimagined)',creator:'Amara Cole',votes:3411},
+  {category:'Animation / CGI',title:'The Last Signal',creator:'Priya Studio',votes:3087},
+  {category:'Near-Death Escape',title:'Cliffside Cut',creator:'Tomas Reyes',votes:2764}
+];
+const pastEntries = [
+  {category:'Vocal Cover',title:'All I Want (Reimagined)',result:'Won · 1,284 votes',won:true},
+  {category:'Vocal Cover',title:'Rolling in the Deep, Rewritten',result:'Won · 982 votes',won:true},
+  {category:'Original Score',title:'Neon Hallway',result:'Runner-up · 640 votes',won:false},
+  {category:'Vocal Cover',title:'Hallelujah, Retold',result:'Won · 1,105 votes',won:true},
+  {category:'Comedy Fight <2min',title:'The Umbrella Incident',result:'Runner-up · 512 votes',won:false},
+  {category:'Dance Crew',title:'Thriller, Solo Take',result:'Eliminated · 220 votes',won:null}
+];
+function setScreen(s){state.screen=s;render();}
+function vote(id){if(state.voted)return;state.voted=id;if(id==='a')state.votesA++;else state.votesB++;render();}
+function pickCategory(c){state.selectedCategory=c;render();}
+function setLbTab(t){state.lbTab=t;render();}
+function renderNav(){
+  const tabs=[['battle','Battle'],['submit','Submit'],['leaderboard','Leaderboard'],['profile','Profile']];
+  document.getElementById('navtabs').innerHTML=tabs.map(([key,label])=>`<div class="navtab ${state.screen===key?'active':''}" onclick="setScreen('${key}')">${label}</div>`).join('');
+}
+function renderBattle(){
+  const total=state.votesA+state.votesB, pctA=Math.round((state.votesA/total)*100), pctB=100-pctA;
+  return `<div class="screen"><div class="pill">Vocal Cover · Live Battle</div><h1>Same Song, Different Soul</h1><div class="sub">Two artists reimagined the same classic. New lyrics, new arrangement, all original. You decide who nailed it.</div><div class="timer">Voting closes in 2d 14h</div><div class="battlegrid">
+  <div class="card ${state.voted==='a'?'voted':''}"><div class="contestant-head"><div class="contestant-avatar" style="background:linear-gradient(135deg,#b466e0,#8f3fc2)"></div><div><div class="contestant-name">Amara Cole</div><div class="contestant-loc">Lagos, Nigeria</div></div></div><div class="thumb"><div class="playbtn"></div><span class="thumbtag">COVER ART / WAVEFORM</span></div><div class="tracktitle">All I Want for Christmas (Reimagined)</div><div class="votearea" onclick="vote('a')"><div class="voterow"><div class="votebtn ${state.voted==='a'?'on a':''}">${state.voted==='a'?'Voted':'Vote'}</div><div class="votepct">${pctA}%</div></div><div class="bar"><div class="barfill a" style="width:${pctA}%"></div></div><div class="votecount">${state.votesA.toLocaleString()} votes</div></div></div>
+  <div class="vs">VS</div>
+  <div class="card ${state.voted==='b'?'voted':''}"><div class="contestant-head"><div class="contestant-avatar" style="background:linear-gradient(135deg,#4dd0d9,#3aa6ad)"></div><div><div class="contestant-name">Yuki Tanaka</div><div class="contestant-loc">Osaka, Japan</div></div></div><div class="thumb"><div class="playbtn"></div><span class="thumbtag">COVER ART / WAVEFORM</span></div><div class="tracktitle">All I Want for Christmas (Reimagined)</div><div class="votearea" onclick="vote('b')"><div class="voterow"><div class="votebtn ${state.voted==='b'?'on b':''}">${state.voted==='b'?'Voted':'Vote'}</div><div class="votepct">${pctB}%</div></div><div class="bar"><div class="barfill b" style="width:${pctB}%"></div></div><div class="votecount">${state.votesB.toLocaleString()} votes</div></div></div>
+  </div></div>`;
+}
+function renderSubmit(){
+  return `<div class="screen narrow"><h2>Submit your entry</h2><div class="sub" style="text-align:left;max-width:none;margin-bottom:36px;">Pick a category, tell us what you made, and drop the file. Every entry must be your own original take.</div><div class="label">Category</div><div class="chiprow">${categories.map(c=>`<div class="chip ${state.selectedCategory===c?'on':''}" onclick="pickCategory('${c}')">${c}</div>`).join('')}</div><div class="label">Title</div><input type="text" placeholder="Name your entry"><div class="label">Description</div><textarea rows="3" placeholder="What's your creative twist?"></textarea><div class="label">Media</div><div class="dropzone">DROP VIDEO / AUDIO FILE — MP4, MOV, WAV, MP3</div><div class="checkrow"><div class="checkbox"></div><div>This is my own original creative work built for this category, and I have rights to submit it.</div></div><div class="submitbtn">Enter the battle</div></div>`;
+}
+function renderLeaderboard(){
+  return `<div class="screen"><div class="lbhead"><div><h2>Leaderboard</h2><div class="sub" style="text-align:left;max-width:none;">Top-voted winners across every category.</div></div><div class="navtabs" style="display:flex"><div class="navtab ${state.lbTab==='week'?'active':''}" onclick="setLbTab('week')">This Week</div><div class="navtab ${state.lbTab==='all'?'active':''}" onclick="setLbTab('all')">All-Time</div></div></div>${winnersData.map((w,i)=>`<div class="lbrow"><div class="rank" style="color:${i===0?'#b466e0':i===1?'#4dd0d9':'#9b98a6'}">${i+1}</div><div class="lbthumb"></div><div style="flex:1;min-width:0;"><div class="lbcat">${w.category}</div><div class="lbtitle">${w.title}</div><div class="lbcreator">${w.creator}</div></div><div class="lbvotes"><div class="lbvotenum">${w.votes.toLocaleString()}</div><div class="lbvotelabel">votes</div></div></div>`).join('')}</div>`;
+}
+function renderProfile(){
+  return `<div class="profilehero"></div><div class="profilewrap"><div class="profilehead"><div class="profileavatar">JM</div><div><div class="profilename">Jamie Morrow</div><div class="profilehandle">@jamiemakes · Nairobi, Kenya</div></div></div><div class="profilebio">Vocal-first creator remixing classics with AI-assisted arrangement. Three-time category winner.</div><div class="statrow"><div><div class="statval">3</div><div class="statlabel">Battles Won</div></div><div><div class="statval">11,204</div><div class="statlabel">Total Votes</div></div><div><div class="statval">17</div><div class="statlabel">Battles Entered</div></div></div><div class="label">Past entries</div><div class="entrygrid">${pastEntries.map(e=>`<div class="entrycard"><div class="entrythumb"></div><div class="entrybody"><div class="entrycat">${e.category}</div><div class="entrytitle">${e.title}</div><div class="entryresult" style="color:${e.won===true?'#b466e0':e.won===false?'#9b98a6':'#c97a5a'}">${e.result}</div></div></div>`).join('')}</div></div>`;
+}
+function render(){
+  renderNav();
+  const screens={battle:renderBattle,submit:renderSubmit,leaderboard:renderLeaderboard,profile:renderProfile};
+  document.getElementById('app').innerHTML=screens[state.screen]();
+}
+render();
+</script>
+</body>
+</html>
